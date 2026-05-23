@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Coast Rental Listings</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0a1628;
+    --sky-mid: #112240;
+    --accent: #f0a500;
+    --accent-soft: #ffd97d;
+    --card: #162a45;
+    --card-hover: #1e3a5f;
+    --text: #e8f0f8;
+    --text-muted: #7a9bb8;
+    --titusville: #4fc3a1;
+    --cocoa: #e07b54;
+    --melbourne: #7b8fe8;
+    --rockledge: #c97bc9;
+    --orlando: #e8c17b;
+    --canaveral: #60bde0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--sky);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(160deg, #0a1628 0%, #112240 50%, #0d1f3a 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(240,165,0,0.2);
+  }
+  .hero::before {
+    content: '🚀';
+    position: absolute;
+    font-size: 180px;
+    opacity: 0.04;
+    top: -20px; right: -20px;
+    line-height: 1;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 48px);
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .hero p {
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+  .hero .badge {
+    display: inline-block;
+    margin-top: 16px;
+    background: rgba(240,165,0,0.12);
+    border: 1px solid rgba(240,165,0,0.3);
+    color: var(--accent-soft);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px 16px 0;
+  }
+  .filter-btn {
+    background: var(--card);
+    border: 1.5px solid transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .filter-btn.active { color: var(--sky); font-weight: 700; }
+
+  .filter-btn[data-city="all"].active      { background: var(--accent); border-color: var(--accent); color: var(--sky); }
+  .filter-btn[data-city="Titusville"].active  { background: var(--titusville); border-color: var(--titusville); }
+  .filter-btn[data-city="Cocoa"].active       { background: var(--cocoa); border-color: var(--cocoa); }
+  .filter-btn[data-city="Melbourne"].active   { background: var(--melbourne); border-color: var(--melbourne); }
+  .filter-btn[data-city="Rockledge"].active   { background: var(--rockledge); border-color: var(--rockledge); }
+  .filter-btn[data-city="Orlando"].active     { background: var(--orlando); border-color: var(--orlando); }
+  .filter-btn[data-city="Cape Canaveral"].active { background: var(--canaveral); border-color: var(--canaveral); }
+
+  /* ── COUNT ── */
+  .count-line {
+    text-align: center;
+    margin: 18px 0 4px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .count-line span { color: var(--accent-soft); font-weight: 600; }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    padding: 16px 20px 0;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.18s, background 0.18s, border-color 0.18s;
+    animation: fadeIn 0.3s ease both;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    background: var(--card-hover);
+    border-color: rgba(255,255,255,0.13);
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card.hidden { display: none; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 24px;
+    padding-top: 2px;
+  }
+  .card-address {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .city-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .city-Titusville   { background: var(--titusville); }
+  .city-Cocoa        { background: var(--cocoa); }
+  .city-Melbourne    { background: var(--melbourne); }
+  .city-Rockledge    { background: var(--rockledge); }
+  .city-Orlando      { background: var(--orlando); }
+  .city-Cape-Canaveral { background: var(--canaveral); }
+
+  .city-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.4px;
+    display: inline-block;
+    width: fit-content;
+  }
+  .tag-Titusville   { background: rgba(79,195,161,0.15); color: var(--titusville); }
+  .tag-Cocoa        { background: rgba(224,123,84,0.15); color: var(--cocoa); }
+  .tag-Melbourne    { background: rgba(123,143,232,0.15); color: var(--melbourne); }
+  .tag-Rockledge    { background: rgba(201,123,201,0.15); color: var(--rockledge); }
+  .tag-Orlando      { background: rgba(232,193,123,0.15); color: var(--orlando); }
+  .tag-Cape-Canaveral { background: rgba(96,189,224,0.15); color: var(--canaveral); }
+
+  .open-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: rgba(240,165,0,0.1);
+    border: 1.5px solid rgba(240,165,0,0.25);
+    color: var(--accent-soft);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background 0.18s, border-color 0.18s;
+    width: 100%;
+  }
+  .open-btn:hover {
+    background: rgba(240,165,0,0.2);
+    border-color: rgba(240,165,0,0.5);
+  }
+  .open-btn svg { flex-shrink: 0; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    padding: 24px 20px 0;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Space Coast<br>Rental Listings</h1>
+  <p>Our housing search · May 2026</p>
+  <div class="badge">38 properties · 6 cities</div>
+</div>
+
+<div class="filter-bar" id="filterBar">
+  <button class="filter-btn active" data-city="all">All (38)</button>
+  <button class="filter-btn" data-city="Titusville">Titusville</button>
+  <button class="filter-btn" data-city="Cocoa">Cocoa</button>
+  <button class="filter-btn" data-city="Melbourne">Melbourne</button>
+  <button class="filter-btn" data-city="Rockledge">Rockledge</button>
+  <button class="filter-btn" data-city="Orlando">Orlando</button>
+  <button class="filter-btn" data-city="Cape Canaveral">Cape Canaveral</button>
+</div>
+
+<p class="count-line">Showing <span id="visibleCount">38</span> listings</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="legend" id="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--titusville)"></div>Titusville</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--cocoa)"></div>Cocoa</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--melbourne)"></div>Melbourne</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--rockledge)"></div>Rockledge</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orlando)"></div>Orlando</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--canaveral)"></div>Cape Canaveral</div>
+</div>
+
+<script>
+const listings = [
+  { address: "1825 Riverside Dr", city: "Titusville", url: "https://www.zillow.com/b/1825-riverside-dr-titusville-fl-Bgb6Dc/?utm_campaign=zillowwebmessage&utm_medium=referral&utm_source=txtshare" },
+  { address: "631 Waterside Cir", city: "Titusville", url: "https://www.zillow.com/homedetails/631-Waterside-Cir-Titusville-FL-32780/80774778_zpid/?utm_campaign=zillowwebmessage&utm_medium=referral&utm_source=txtshare" },
+  { address: "1911 Columbia Blvd", city: "Titusville", url: "https://www.zillow.com/apartments/titusville-fl/millwright/CqQXqY/?utm_campaign=zillowwebmessage&utm_medium=referral&utm_source=txtshare" },
+  { address: "5810 Hummingbird Ct", city: "Titusville", url: "https://www.zillow.com/homedetails/5810-Hummingbird-Ct-Titusville-FL-32780/60340055_zpid/?utm_campaign=zillowwebmessage&utm_medium=referral&utm_source=txtshare" },
+  { address: "508 L M Davey Ln", city: "Titusville", url: "https://www.zillow.com/homedetails/508-L-M-Davey-Ln-Titusville-FL-32780/299493989_zpid/?" },
+  { address: "3070 Cirrus Dr", city: "Cocoa", url: "https://www.zillow.com/apartments/cocoa-fl/cirrus-apartments/CkQ7Tq/?utm_campaign=zillowwebmessage&utm_medium=referral&utm_source=txtshare" },
+  { address: "428 Coyote Dr", city: "Cocoa", url: "https://www.zillow.com/homedetails/428-Coyote-Dr-Cocoa-FL-32927/305791863_zpid/" },
+  { address: "4005 Fennec Ln", city: "Cocoa", url: "https://www.zillow.com/apartments/cocoa-fl/fox-glen/CnBv7Q/" },
+  { address: "3275 Arden Cir", city: "Cocoa", url: "https://www.zillow.com/apartments/cocoa-fl/fox-glen/CnBv7Q/" },
+  { address: "6828 Toland Dr", city: "Melbourne", url: "https://www.zillow.com/b/6828-toland-dr-melbourne-fl-5Xm64Y/" },
+  { address: "2434 Metfield Dr (The Pearl of Viera)", city: "Melbourne", url: "https://www.zillow.com/apartments/melbourne-fl/the-pearl-of-viera/CkBFn5/" },
+  { address: "2560 Judge Fran Way (Artisan at Viera)", city: "Melbourne", url: "https://www.zillow.com/apartments/melbourne-fl/artisan-at-viera/BLXMKz/" },
+  { address: "531 Steeplechase Ln", city: "Melbourne", url: "https://www.zillow.com/homedetails/531-Steeplechase-Ln-Melbourne-FL-32940/66686439_zpid/" },
+  { address: "3167 Arden Cir", city: "Melbourne", url: "https://www.zillow.com/homedetails/3167-Arden-Cir-Melbourne-FL-32934/84639781_zpid/" },
+  { address: "1412 Old Millpond Rd", city: "Melbourne", url: "https://www.zillow.com/homedetails/1412-Old-Millpond-Rd-Melbourne-FL-32940/54612057_zpid/" },
+  { address: "7058 Red Bay Ct", city: "Melbourne", url: "https://www.zillow.com/homedetails/7058-Red-Bay-Ct-Melbourne-FL-32940/43441278_zpid/" },
+  { address: "700 Trotter Ln APT 204", city: "Melbourne", url: "https://www.zillow.com/homedetails/700-Trotter-Ln-APT-204-Melbourne-FL-32940/55824788_zpid/?" },
+  { address: "1396 Byrd Ct", city: "Rockledge", url: "https://www.zillow.com/homedetails/1396-Byrd-Ct-Rockledge-FL-32955/80776655_zpid/" },
+  { address: "916 Ocaso Ln", city: "Rockledge", url: "https://www.realtor.com/rentals/details/916-Ocaso-Ln-Unit-206_Rockledge_FL_32955_M68243-00108?cid=eml_prodDZRenterNewListings_1946:654562edb79683eead5f5eb1:rm202604102000_Marketing_Renter_Daily_NewListings_recommendedRentals" },
+  { address: "1911 Colonial Woods Blvd", city: "Orlando", url: "https://www.zillow.com/homedetails/1911-Colonial-Woods-Blvd-Orlando-FL-32826/54441757_zpid/" },
+  { address: "13300 Tanja King Blvd (Parkside at Avalon Park)", city: "Orlando", url: "https://www.zillow.com/apartments/orlando-fl/parkside-at-avalon-park/CkBFZV/" },
+  { address: "3200 Innovation Way (East at Innovation)", city: "Orlando", url: "https://www.zillow.com/apartments/orlando-fl/east-at-innovation/CkBJ5W/" },
+  { address: "3702 Peppervine Dr", city: "Orlando", url: "https://www.zillow.com/homedetails/3702-Peppervine-Dr-Orlando-FL-32828/66186167_zpid/" },
+  { address: "14239 Lake Live Oak Dr", city: "Orlando", url: "https://www.zillow.com/homedetails/14239-Lake-Live-Oak-Dr-Orlando-FL-32828/71057458_zpid/?" },
+  { address: "14166 Amelia Island Way", city: "Orlando", url: "https://www.zillow.com/homedetails/14166-Amelia-Island-Way-Orlando-FL-32828/58337305_zpid/?" },
+  { address: "14290 Tanja King Blvd", city: "Orlando", url: "https://www.zillow.com/homedetails/14290-Tanja-King-Blvd-Orlando-FL-32828/55721091_zpid/?" },
+  { address: "3013 Hydrus Dr", city: "Orlando", url: "https://www.zillow.com/homedetails/3013-Hydrus-Dr-Orlando-FL-32828/84649274_zpid/?" },
+  { address: "13802 Phoenix Dr", city: "Orlando", url: "https://www.zillow.com/homedetails/13802-Phoenix-Dr-Orlando-FL-32828/84658888_zpid/" },
+  { address: "1679 Bay Breeze Dr", city: "Orlando", url: "https://www.zillow.com/homedetails/1679-Bay-Breeze-Dr-Saint-Cloud-FL-34771/250855008_zpid/" },
+  { address: "10864 Eclipse Lily Way", city: "Orlando", url: "https://www.zillow.com/homedetails/10864-Eclipse-Lily-Way-Orlando-FL-32832/2074108181_zpid/" },
+  { address: "14869 Myakka Crown Dr", city: "Orlando", url: "https://www.zillow.com/homedetails/14869-Myakka-Crown-Dr-Orlando-FL-32828/71062313_zpid/" },
+  { address: "237 Cherie Down Ln #1", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/237-Cherie-Down-Ln-1-Cape-Canaveral-FL-32920/2057028933_zpid/" },
+  { address: "111 Columbia Dr", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/111-Columbia-Dr-Cape-Canaveral-FL-32920/66678895_zpid/?" },
+  { address: "253 Cherie Down Ln", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/253-Cherie-Down-Ln-Cape-Canaveral-FL-32920/66678827_zpid/" },
+  { address: "350 Taylor Ave APT B22", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/350-Taylor-Ave-APT-B22-Cape-Canaveral-FL-32920/2070320761_zpid/" },
+  { address: "375 Polk Ave APT A5", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/375-Polk-Ave-APT-A5-Cape-Canaveral-FL-32920/2083114395_zpid/?" },
+  { address: "7801 Ridgewood Ave APT 1", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/7801-Ridgewood-Ave-APT-1-Cape-Canaveral-FL-32920/43419876_zpid/?" },
+  { address: "216 Long Point Rd #W", city: "Cape Canaveral", url: "https://www.zillow.com/homedetails/216-Long-Point-Rd-W-Cape-Canaveral-FL-32920/66678888_zpid/?" },
+];
+
+const grid = document.getElementById('grid');
+const visibleCount = document.getElementById('visibleCount');
+
+function cityClass(city) {
+  return city.replace(/\s+/g, '-');
+}
+
+// Render cards
+listings.forEach((l, i) => {
+  const cls = cityClass(l.city);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.city = l.city;
+  card.style.animationDelay = (i * 18) + 'ms';
+  card.innerHTML = `
+    <div class="card-top">
+      <span class="card-num">#${i+1}</span>
+      <span class="card-address">${l.address}</span>
+      <div class="city-dot city-${cls}"></div>
+    </div>
+    <div class="city-tag tag-${cls}">${l.city}</div>
+    <a class="open-btn" href="${l.url}" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      View Listing
+    </a>
+  `;
+  grid.appendChild(card);
+});
+
+// Filter logic
+document.getElementById('filterBar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  const city = btn.dataset.city;
+
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  let shown = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const match = city === 'all' || card.dataset.city === city;
+    card.classList.toggle('hidden', !match);
+    if (match) shown++;
+  });
+  visibleCount.textContent = shown;
+});
+</script>
+</body>
+</html>
